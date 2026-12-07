@@ -75,6 +75,17 @@ def log_in(page) -> None:
     page.wait_for_selector("#gate-password", state="detached")
 
 
+def saved_for_offline(page) -> None:
+    """The visit is over: the page has loaded and the service worker is active and in charge of it.
+
+    Cutting the connection any sooner is a race: logging in reloads the page, and on a slower machine the reload and the
+    worker's start were still going.
+    """
+    page.wait_for_load_state("load")
+    page.wait_for_function("() => navigator.serviceWorker.controller?.state === 'activated'")
+    page.wait_for_load_state("networkidle")
+
+
 def run() -> None:
     from playwright.sync_api import sync_playwright
 
@@ -88,7 +99,7 @@ def run() -> None:
         list_url = base_url + "vendors.html"
         page.goto(base_url)
         log_in(page)
-        page.evaluate("navigator.serviceWorker.ready")
+        saved_for_offline(page)
         disconnect(context, True)
         page.goto(list_url)
         page.wait_for_selector(CARDS)
@@ -107,11 +118,15 @@ def run() -> None:
         # A server error, then a connection too slow to wait for: the saved copy shows.
         for switch, value, back in (("failing", True, False), ("delay", 7.0, 0.0)):
             setattr(Server, switch, value)
-            page.goto(list_url)
+            began = time.time()
+            # Slow: the page, then its files, then its fonts can each wait out the worker's 5 seconds before the saved
+            # copy is used, so allow well over the usual 15 seconds.
+            page.goto(list_url, timeout=60000)
             page.wait_for_selector(OFFLINE, timeout=45000)
+            print(f"  saved copy shown {time.time() - began:.0f}s after opening when {switch}", flush=True)
             require(page.locator(CARDS).count() == COUNT, f"Saved data shows when {switch}")
             setattr(Server, switch, back)
-        page.goto(list_url, wait_until="networkidle")
+        page.goto(list_url, wait_until="networkidle", timeout=60000)
 
         # A new tab with no connection, a month later: password, then the saved list.
         disconnect(context, True)
