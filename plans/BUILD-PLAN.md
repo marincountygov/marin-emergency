@@ -81,13 +81,12 @@ Still open: screen reader, 200% browser zoom by hand, County phones and tablets,
 
 Done on 2026-12-07: GitHub Pages is on, the live app was tested, and the starter docs were replaced.
 
-Still open: the shared `marin-ui` and builder skill items below, which wait for the results toolbar work to finish, and deleting this plan after step 5.
+Shared updates made on 2026-12-07: the offline pattern, the `heart-handshake` and `store` icons and the long-email fix are in `marin-ui` 1.58.0, and the builder skill points to the offline pattern.
+
+Still open: delete this plan after step 5. When a shell release includes `marin-ui` 1.58.0, install it and remove the app's own `.link-context-nowrap` rule in `assets/app.css`.
 
 - The owner turns on GitHub Pages. Check the shared link opens the app.
 - Replace the template text in `README.md`, `AGENTS.md`, `CHANGELOG.md` and `docs/development.md`.
-- Add the offline pattern to `marin-ui` docs and the builder skill.
-- Add the `heart-handshake` icon to `marin-ui`'s Lucide set.
-- Move the long-email wrapping fix (`.link-context-nowrap`) into `marin-ui`.
 - List the app in the MarinOS catalog only if the owner asks.
 - Delete this plan.
 - **Covers:** REQ-001. AC-001.
