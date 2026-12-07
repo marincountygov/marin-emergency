@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+node_modules/
+.env
+__pycache__/
+*.pyc
+
+# Source documents for planning stay private; only the folder's README is committed.
+discovery/*
+!discovery/README.md

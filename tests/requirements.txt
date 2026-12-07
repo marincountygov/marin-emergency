@@ -1,0 +1,4 @@
+# Python packages for the browser tests: bash scripts/check.sh --browser
+# Then install the browser once: python -m playwright install chromium
+# GitHub Actions runs them in the mcr.microsoft.com/playwright/python container, whose tag must match this version.
+playwright==1.65.2
