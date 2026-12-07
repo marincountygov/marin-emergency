@@ -26,12 +26,18 @@ def run() -> None:
     ordered = sorted(v["name"] for v in VENDORS)
     ppe = sorted(v["name"] for v in VENDORS if "PPE" in v["keywords"])
     with serve() as base_url, sync_playwright() as pw:
+        list_url = base_url + "vendors.html"
         browser = pw.chromium.launch()
         context = browser.new_context(viewport={"width": 1280, "height": 900})
         context.add_init_script("try { sessionStorage.setItem('marin-emergency-unlocked', '1') } catch (e) {}")
         problems, _ = configure(context, base_url)
         page = context.new_page()
+        # The home page is a grid of cards; Vendors opens the list.
         page.goto(base_url, wait_until="networkidle")
+        require(page.locator(".directory-card h2").all_inner_texts() == ["Vendors"], "The home page has the Vendors card")
+        require(not page.locator("#vendor-list").count(), "The list is not on the home page")
+        page.get_by_role("link", name="Vendors", exact=True).click()
+        page.wait_for_url("**/vendors.html")
         page.wait_for_selector(CARDS)
         require(names(page) == ordered, "Every vendor is listed, A to Z")
         line = page.locator(".results-line")
@@ -50,12 +56,12 @@ def run() -> None:
         require(names(page) == ordered[::-1], "Z to A")
         page.get_by_role("button", name="Name, A to Z").click()
 
-        page.goto(f"{base_url}?category=PPE", wait_until="networkidle")
+        page.goto(f"{list_url}?category=PPE", wait_until="networkidle")
         page.wait_for_selector(CARDS)
         require(names(page) == ppe, f"Category filter: {names(page)}")
         require(page.locator(".results-line").inner_text() == f"{len(ppe)} vendors / PPE", "Count line names the category")
 
-        page.goto(base_url, wait_until="networkidle")
+        page.goto(list_url, wait_until="networkidle")
         page.wait_for_selector(CARDS)
         search = page.locator("#vendor-search")
         search.fill("example vendor c")
@@ -67,7 +73,7 @@ def run() -> None:
 
         # A card opens the vendor's own page, which holds its contacts.
         first = VENDORS[0]
-        page.goto(base_url, wait_until="networkidle")
+        page.goto(list_url, wait_until="networkidle")
         page.wait_for_selector(CARDS)
         links = page.locator("#vendor-list h3 a")
         require(links.count() == len(VENDORS), "Every card is a link")
@@ -118,11 +124,11 @@ def run() -> None:
 
         for width in (320, 360, 768):
             page.set_viewport_size({"width": width, "height": 800})
-            for path, ready in (("", CARDS), (f"vendor.html?id={first['identifier']}", "#vendor-page:not([hidden])")):
+            for path, ready in (("", ".directory-card"), ("vendors.html", CARDS), (f"vendor.html?id={first['identifier']}", "#vendor-page:not([hidden])")):
                 page.goto(base_url + path, wait_until="networkidle")
                 page.wait_for_selector(ready)
                 require(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
-                        f"Sideways scrolling at {width}px: {path or 'list'}")
+                        f"Sideways scrolling at {width}px: {path or 'home'}")
         # Long email addresses wrap on the narrowest phone.
         page.set_viewport_size({"width": 320, "height": 700})
         for vendor in VENDORS:

@@ -85,10 +85,18 @@ def run() -> None:
         page = context.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
+        list_url = base_url + "vendors.html"
         page.goto(base_url)
         log_in(page)
-        page.wait_for_selector(CARDS)
         page.evaluate("navigator.serviceWorker.ready")
+        disconnect(context, True)
+        page.goto(list_url)
+        page.wait_for_selector(CARDS)
+        disconnect(context, False)
+        page.goto(base_url)
+        page.wait_for_load_state("networkidle")
+        page.goto(list_url)
+        page.wait_for_selector(CARDS)
         page.wait_for_load_state("networkidle")
         require(not page.locator(OFFLINE).count(), "No offline message while connected")
         saved = set(page.evaluate("""async () => (await (await caches.open('marin-emergency-v1')).keys())
@@ -99,11 +107,11 @@ def run() -> None:
         # A server error, then a connection too slow to wait for: the saved copy shows.
         for switch, value, back in (("failing", True, False), ("delay", 7.0, 0.0)):
             setattr(Server, switch, value)
-            page.goto(base_url)
+            page.goto(list_url)
             page.wait_for_selector(OFFLINE, timeout=45000)
             require(page.locator(CARDS).count() == COUNT, f"Saved data shows when {switch}")
             setattr(Server, switch, back)
-        page.goto(base_url, wait_until="networkidle")
+        page.goto(list_url, wait_until="networkidle")
 
         # A new tab with no connection, a month later: password, then the saved list.
         disconnect(context, True)
@@ -111,7 +119,7 @@ def run() -> None:
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.clock.set_system_time(page.evaluate("Date.now()") / 1000 + 30 * 24 * 60 * 60)
-        page.goto(base_url + "?category=PPE")
+        page.goto(list_url + "?category=PPE")
         require(page.locator("#gate-password").is_visible(), "The password screen opens offline")
         log_in(page)
         page.wait_for_selector(OFFLINE)
@@ -138,17 +146,21 @@ def run() -> None:
 
         # Newer data replaced the saved copy.
         disconnect(context, True)
-        page.goto(base_url)
+        page.goto(list_url)
         page.wait_for_selector(f"{CARDS} h3 a:text-is('Example Vendor Changed')")
         page.wait_for_selector(OFFLINE)
 
         # The app is saved but the vendor data is not. (Still offline, so nothing saves it again.)
         page.evaluate("""async () => (await caches.open('marin-emergency-v1'))
             .delete(new URL('data/vendors.json', location.href).href)""")
-        page.goto(base_url)
+        page.goto(list_url)
         page.wait_for_selector("#vendor-unsaved:not([hidden])")
         require(not page.locator(CARDS).count(), "No cards without data")
         require(page.locator("#vendor-error").is_hidden(), "One message, not two")
+
+        # The home page opens offline too.
+        page.goto(base_url)
+        page.wait_for_selector(".directory-card")
 
         require(not errors, "; ".join(errors))
         browser.close()

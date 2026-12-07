@@ -1,105 +1,49 @@
 # Marin Emergency
 
-## About this app
+Emergency tools for County staff. The first tool is a vendor lookup.
 
-- **Purpose:** Emergency tools for County staff
+**This is a demonstration.** Every vendor, person, email and phone number is made up. Do not use them.
+
+- **Live app:** https://marincountygov.github.io/marin-emergency/
 - **Audience:** Staff
 - **Owner:** County of Marin
-- **Repo:** marin-emergency
-- **Status:** In planning. See [SPEC.md](SPEC.md) and [PROJECT-BRIEF.md](PROJECT-BRIEF.md).
+- **Status:** Alpha
+- **Spec and brief:** [SPEC.md](SPEC.md), [PROJECT-BRIEF.md](PROJECT-BRIEF.md)
 
-## Login screen
+## What it does
 
-The page loads `assets/gate.js` first. Until the password is entered in the tab, the page is hidden and a password form shows; the choice is kept for the tab (`sessionStorage`). Only a SHA-256 hash of the password is in the file. To change the password, replace `HASH` with `printf '%s' NEWPASSWORD | shasum -a 256`. This is a gate in the browser, not access control: the page and data files are static files and can be requested directly. Do not add real vendor data behind it.
+- Opens on a home page with a card for each tool. The first is Vendors.
+- Lists vendors, with search, a category filter and sorting.
+- Gives each vendor its own page with call and email links. A category there opens the filtered list.
+- Works offline after one visit while connected.
+- Shows when the vendor data was last updated.
 
-## Pages
+It does not make purchases, take resource requests or show money.
 
-`index.html` lists the vendors. `vendor.html?id=V001` is one vendor's page. Both carry the password screen and the security policy.
-
-## Offline use
-
-`sw.js` saves the app's own files and `data/vendors.json` on the device. The network comes first; the saved copy shows when there is no connection, the server returns an error, or none answers within 5 seconds, however old it is. Saved copies are named with a `marin-emergency-` prefix, because MarinOS apps share one web address. When the page starts loading a new file, add it to `FILES` in `sw.js`.
-
-A browser can still delete saved copies itself, for example when the device runs low on space.
-
-## Vendor data
-
-The vendor lookup reads `data/vendors.json` (Schema.org `Organization` and `ContactPoint`). Every vendor, person, email and phone number in it is made up. Do not add real data.
-
-To update it:
-
-1. Edit `data/vendors.json` and set `dateModified` to the current date and time.
-2. Run `bash scripts/check.sh`. It names anything missing or not allowed.
-3. Open a pull request. Merge only when its check passes, so a bad file is never published.
-
-## Getting started
-
-Starting a new project? Follow [marin-new-project](https://github.com/marincountygov/marin-skills/tree/main/marin-new-project): put your source documents in [discovery/](discovery/README.md), then write and approve the spec and plan before you build.
-
-1. **Run locally.** From the repository root, run `python3 -m http.server 8765 --bind 127.0.0.1`, then open `http://127.0.0.1:8765/`. Use HTTP rather than opening `index.html` with `file://`; the shell fetches security information and optional external data. No application build step or Node runtime is required.
-2. **Customize metadata.** Replace `APP_NAME`, `APP_DESCRIPTION`, `APP_OWNER`, and `APP_REPO` in app-owned files: `index.html`, this README, `marin.yml`, and the owner fields in `security.json`. `APP_REPO` is the GitHub repository slug, or `owner/repo` for the information component's Updates feed. Do not search-and-replace inside `vendor/marinos/`.
-3. **Build the primary task.** Replace the starter `#start` content in `index.html`; keep it as the first `data-tab-section`. Put application behavior in `assets/app.js` and application styles in `assets/app.css`.
-4. **Write app-specific information.** Edit the `data-about` and `data-accessibility` templates inside `<marin-app-info>`. Complete the application's security review. Do not copy the generated About, Security, Accessibility, or Updates sections back into the HTML.
-5. **Validate and review.** Run `bash scripts/check.sh`, then review the app in a browser, including keyboard operation, narrow layouts, and light/dark modes. See [docs/development.md](docs/development.md) for the optional browser tests and manual review checklist.
-6. **Document deployment.** Confirm the hosting target in `marin.yml` and document this app's actual deployment procedure in `docs/development.md`.
-
-## Marin App Shell
-
-This starter vendors a Marin App Shell release under `vendor/marinos/`. It is the app's single shared runtime dependency. Its stylesheet includes the Pico baseline, shared design tokens, and shell styling; do not add a separate Pico or old shared-brand stylesheet.
-
-The initial HTML declares five light-DOM web components:
-
-```html
-<marin-os-banner></marin-os-banner>
-<marin-app-header app-name="APP_NAME" app-description="APP_DESCRIPTION"></marin-app-header>
-<!-- main#main contains the app-owned #start workflow and marin-app-info. -->
-<marin-app-info app-name="APP_NAME" repo="APP_REPO" security-src="security.json"></marin-app-info>
-<marin-app-footer app-name="APP_NAME"></marin-app-footer>
-```
-
-Use the complete structure in `index.html`, not the abbreviated example above. The shell creates the header, banner, navigation, footer, standard information sections, skip link, and live-status region. Applications own their workflow, content templates, metadata, security configuration, and application-specific assets.
-
-`vendor/marinos/` is release-owned. Never edit its files inside an app. To adopt a reviewed shell release, use the shell repository's installer, update `platform.shell` to match its manifest, and test. See [Updating the shell](docs/development.md#updating-the-shell).
-
-## Standard navigation
-
-The header holds only the app's own tabs (none by default) and has no Start item; About, Updates, Security, Accessibility and Tech are in the footer. Clicking the header's app name follows `./` to reload the application's root and default workflow. This is normal navigation, not a state-preserving tab switch; unsaved in-memory work can be lost.
-
-The footer has the plain-text app name, **About**, **Security**, **Accessibility**, and **Updates**, followed by the MarinOS catalog link. The footer app name is not a link.
-
-The primary workflow uses `#start`. The shell generates the `#about`, `#security`, `#accessibility`, and `#updates` destinations inside `<marin-app-info>` and handles their hash routing. No separate HTML pages are needed. Keep the primary task immediately usable; put explanatory material in the About content template.
-
-## Project manifest and versions
-
-`marin.yml` is the app-owned machine-readable identity and deployment record. Its shared runtime dependency is:
-
-```yaml
-platform:
-  shell: X.Y.Z
-```
-
-That version must match `shellVersion` in `vendor/marinos/manifest.json`. The shell manifest records its Marin UI baseline; apps do not separately synchronize Marin UI or Pico. Keep `project.status` current as the app moves through prototype, active, maintenance, deprecated, or archived states.
-
-`TEMPLATE_VERSION` records the starter version used to create an app. It is provenance, not an ongoing app dependency. Existing apps do not inherit later template changes; normal shared-interface upgrades come from versioned shell releases.
-
-## Security
-
-The app keeps its own `security.json`, `SECURITY.md`, and `.well-known/security.txt`. The shell renders the public security summary; enforcement comes from the static Content Security Policy and referrer-policy meta tags near the beginning of `index.html`, before any resources load. Those tags are generated from `security.json`, not inserted by JavaScript.
-
-After reviewing any change to the configured policy, run:
+## Run and check
 
 ```bash
-python3 scripts/sync-security-meta.py --write
-bash scripts/check.sh
+python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765/
+bash scripts/check.sh                          # quick checks
+bash scripts/check.sh --browser                # adds the browser tests
 ```
 
-The checked-in tags work without a build step. The read-only checks reject missing, duplicate, misplaced, or stale policies. The default allows the shell's catalog, Accessibility score, Tech, and Updates requests and `data:` images for the existing favicon/Pico icons; scripts, styles, and fonts remain same-origin. Header-only hosting gaps remain documented rather than being represented by ineffective meta tags. Starter review dates, ownership, and advertised controls still need an actual app/deployment review. See [SECURITY.md](SECURITY.md) and the [security setup notes](docs/development.md#security-setup).
+There is no build step. See [docs/development.md](docs/development.md) for how the app is put together.
 
-## Related resources
+## Password screen
 
-- [marin-app-shell](https://github.com/marincountygov/marin-app-shell): component API, integration contract, release notes, and installer.
-- [marin-ui](https://github.com/marincountygov/marin-ui): the design-system implementation used by the shell.
-- [marin-digital-standards](https://github.com/marincountygov/marin-digital-standards): accessibility, content, brand, security, and product-design requirements.
-- [marin-skills](https://github.com/marincountygov/marin-skills): workflows for building and maintaining Marin applications. Older scaffolding instructions may still describe the pre-shell structure; use this template and the installed shell API as the reference.
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): dependency and license locations.
-- [AGENTS.md](AGENTS.md): instructions for the template repository. Replace it with app-specific guidance when creating a real app.
+Each page loads `assets/gate.js` first. Until the password is entered in the tab, the page is hidden and a password form shows. Only a SHA-256 hash of the password is in that file. To change it, replace `HASH` with the output of `printf '%s' NEWPASSWORD | shasum -a 256`, and update the browser tests.
+
+**This is not access control.** The files are public and can be requested directly, and the tests in this public repository spell out the demonstration password. Do not put real data behind this screen.
+
+## Update the vendor data
+
+The data is in `data/vendors.json` (Schema.org `Organization` and `ContactPoint`). Do not add real data.
+
+1. Edit the file and set `dateModified` to the current date and time.
+2. Run `bash scripts/check.sh`. It names anything missing or not allowed.
+3. Open a pull request. Merge only when its check passes.
+
+## Files from your project material
+
+`discovery/` holds source documents. Git ignores everything in it but its `README.md`. Never force-add a file there.
