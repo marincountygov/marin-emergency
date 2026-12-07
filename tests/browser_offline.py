@@ -75,6 +75,17 @@ def log_in(page) -> None:
     page.wait_for_selector("#gate-password", state="detached")
 
 
+def saved_for_offline(page) -> None:
+    """The visit is over: the page has loaded and the service worker is active and in charge of it.
+
+    Cutting the connection any sooner is a race: logging in reloads the page, and on a slower machine the reload and the
+    worker's start were still going.
+    """
+    page.wait_for_load_state("load")
+    page.wait_for_function("() => navigator.serviceWorker.controller?.state === 'activated'")
+    page.wait_for_load_state("networkidle")
+
+
 def run() -> None:
     from playwright.sync_api import sync_playwright
 
@@ -88,27 +99,10 @@ def run() -> None:
         list_url = base_url + "vendors.html"
         page.goto(base_url)
         log_in(page)
-        page.evaluate("navigator.serviceWorker.ready")
-        # TEMPORARY: find what hangs on Linux.
-        print("sw", page.evaluate("""navigator.serviceWorker.ready.then(r => [r.active && r.active.state,
-            !!navigator.serviceWorker.controller])"""), flush=True)
+        saved_for_offline(page)
         disconnect(context, True)
-        began = time.time()
-        pending = {}
-        def note(kind, r):
-            who = "worker" if r.service_worker else "page"
-            print(f"  {time.time() - began:6.2f} {kind} {who} {r.url[-60:]} {r.failure or ''}", flush=True)
-        context.on("request", lambda r: (pending.update({r: 1}), note("start ", r)))
-        context.on("requestfinished", lambda r: (pending.pop(r, None), note("done  ", r)))
-        context.on("requestfailed", lambda r: (pending.pop(r, None), note("failed", r)))
-        try:
-            page.goto(list_url, timeout=60000)
-            print("loaded after", round(time.time() - began, 2), flush=True)
-        finally:
-            print("pending", [(r.url[-60:], bool(r.service_worker)) for r in pending], flush=True)
+        page.goto(list_url)
         page.wait_for_selector(CARDS)
-        print("cards after", round(time.time() - began, 2), flush=True)
-        raise SystemExit("TEMPORARY stop after the diagnostic step")
         disconnect(context, False)
         page.goto(base_url)
         page.wait_for_load_state("networkidle")
