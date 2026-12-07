@@ -23,7 +23,7 @@ Add a card to `home.json`, run `python3 vendor/marinos/build-home.py .`, then gi
 
 ## Offline use
 
-`sw.js` saves the app's own files and the vendor data on the device. The network comes first. The saved copy shows when there is no connection, the server returns an error, or nothing answers within 5 seconds, however old the copy is. Requests to other sites are left alone.
+`sw.js` saves the app's own files and the vendor data on the device. The network comes first. The saved copy shows when there is no connection, the server returns an error, or nothing answers within 5 seconds, however old the copy is. A page opened from the saved copy gets the rest of its files from it at once, and only its vendor data tries the network first. Requests to other sites are left alone.
 
 MarinOS apps share one web address, so cache names start with `marin-emergency-`. `tests/browser_offline.py` fails when the page asks for a file that is not in `FILES`.
 
