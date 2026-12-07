@@ -31,3 +31,13 @@ Replace this template-specific document with app-specific architecture, behavior
 - `marin-ui`: design system consumed through the shell release, not independently synced into this app.
 - `marin-digital-standards`: accessibility, content, brand, security, and product-design requirements.
 - `marin-skills/marin-app-builder`: scaffolding workflow that must reflect this component-based starter.
+
+## Copied from other apps
+
+Start a change from the same source.
+
+- Login screen (`assets/gate.js` and its styles): Marin Budget, `shared/gate.js`.
+- Line above the results (`assets/results-line.js` and its styles): Marin Census.
+- Filter column and card list: Marin Software and the shell's filter column.
+- A vendor's page and its facts box (`vendor.html`, `.facts`): Marin Budget's contract page.
+- Offline use (`sw.js`): new here; no other app has it yet.

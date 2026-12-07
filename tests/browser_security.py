@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from browser_smoke import ROOT, CATALOG, COMMITS, serve, ready, require
 
-API_URL = "https://api.github.com/repos/marincountygov/APP_REPO/commits?per_page=15"
+API_URL = "https://api.github.com/repos/marincountygov/marin-emergency/commits?per_page=15"
 CATALOG_URL = "https://marincountygov.github.io/marin-os/catalog.json"
 BLOCKED_URL = "https://blocked.example/security-probe"
 BLOCKED_CATALOG_URL = "https://marincountygov.github.io/not-the-catalog.json"
@@ -49,6 +49,7 @@ def run(in_memory: bool = False) -> None:
         browser = pw.chromium.launch(**options)
         try:
             context = browser.new_context()
+            context.add_init_script("try { sessionStorage.setItem('marin-emergency-unlocked', '1') } catch (e) {}")
             context.set_default_timeout(10000)
             requests = []
             unexpected = []

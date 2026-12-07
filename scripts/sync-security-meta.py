@@ -150,16 +150,28 @@ def render_html(text: str, config: dict) -> str:
     return result
 
 
+PAGES = ("index.html", "vendor.html")
+
+
 def sync(root: Path, *, write: bool = False) -> bool:
     config = json.loads((root / "security.json").read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-    target = root / "index.html"
-    original = target.read_text(encoding="utf-8")
-    rendered = render_html(original, config)
-    changed = rendered != original
+    changed = False
+    # Every page of the app carries the same policy. Render them all before writing any.
+    rendered = {}
+    for name in PAGES:
+        target = root / name
+        if name != "index.html" and not target.exists():
+            continue
+        original = target.read_text(encoding="utf-8")
+        result = render_html(original, config)
+        if result != original:
+            changed = True
+            rendered[target] = result
     if not write:
         require(not changed, "Security meta tags are stale. Run python3 scripts/sync-security-meta.py --write")
-    elif changed:
-        target.write_text(rendered, encoding="utf-8")
+    else:
+        for target, result in rendered.items():
+            target.write_text(result, encoding="utf-8")
     return changed
 
 
@@ -167,7 +179,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Read-only consistency check (the default)")
-    mode.add_argument("--write", action="store_true", help="Regenerate only the marked block in index.html")
+    mode.add_argument("--write", action="store_true", help="Regenerate only the marked block in each page")
     args = parser.parse_args()
     changed = sync(ROOT, write=args.write)
     print("Security meta tags: updated" if changed else "Security meta tags: PASS (in sync)")

@@ -1,0 +1,19 @@
+{
+  "$schema": "vendor/marinos/filter-panel.schema.json",
+  "schemaVersion": "1.0.0",
+  "search": {
+    "id": "vendor-search",
+    "fields": ["name", "keywords", "contacts"]
+  },
+  "groups": [
+    {
+      "type": "checkbox",
+      "id": "category",
+      "label": "Categories",
+      "allLabel": "All categories",
+      "param": "category",
+      "options": { "from": "data/vendors.json", "records": "@graph", "valueField": "keywords" },
+      "field": "keywords"
+    }
+  ]
+}
