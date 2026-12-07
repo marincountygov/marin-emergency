@@ -54,6 +54,7 @@ if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/assets/gate.js"
   node --check "$ROOT_DIR/assets/data.js"
   node --check "$ROOT_DIR/assets/vendor.js"
+  node --check "$ROOT_DIR/assets/vendors.js"
   node --check "$ROOT_DIR/sw.js"
   node --check "$ROOT_DIR/assets/results-line.js"
   printf 'JavaScript syntax: PASS\n'

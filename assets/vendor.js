@@ -37,7 +37,7 @@
     const categories = make("span");
     vendor.keywords.forEach((category, index) => {
       if (index) categories.append(", ");
-      categories.append(link(`./?category=${encodeURIComponent(category)}`, category));
+      categories.append(link(`vendors.html?category=${encodeURIComponent(category)}`, category));
     });
     $("vendor-facts").replaceChildren(facts([["Categories", categories]]));
     $("vendor-contacts").replaceChildren(...vendor.contactPoint.map((contact) =>

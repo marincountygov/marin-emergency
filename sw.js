@@ -11,6 +11,7 @@ const TIMEOUT_MS = 5000;
 // Everything the page needs to open. tests/browser_offline.py fails when the page asks for a file that is not here.
 const FILES = [
   "./",
+  "vendors.html",
   "vendor.html",
   "assets/app.css",
   "assets/app.js",
@@ -18,6 +19,7 @@ const FILES = [
   "assets/gate.js",
   "assets/results-line.js",
   "assets/vendor.js",
+  "assets/vendors.js",
   "data/vendors.json",
   "filters.json",
   "marin.yml",

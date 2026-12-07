@@ -69,7 +69,7 @@ The app also does not replace County finance or resource request systems, add ve
 ## 7. Workflows
 
 - **WF-001, update data** (Confirmed, S3): The updater edits the data file. A check validates it. The updater publishes it with a new last-updated date.
-- **WF-002, find a vendor** (Confirmed, S1, S2): Open the link, enter the password, pick a service category, open a vendor, then call or email outside the app. Only authorized staff start purchases or send vendors to a site, using existing procedures.
+- **WF-002, find a vendor** (Confirmed, S1, S2): Open the link, enter the password, choose Vendors, pick a service category, open a vendor, then call or email outside the app. Only authorized staff start purchases or send vendors to a site, using existing procedures.
 - **WF-003, work offline** (Confirmed, S1, S2): Open information saved earlier. The app says it is offline. It refreshes when the connection returns.
 - **WF-004, Logistics view:** Deferred (S3).
 - **WF-005, resource requests** (Confirmed, S1): Requests, purchases and invoices stay in existing systems.
@@ -110,6 +110,7 @@ Priorities are Recommended: P1 must have, P2 should have, P3 can wait.
 | REQ-028 | Restrict money details in the data itself | Deferred | Recommended | US-004 | AC-032 |
 | REQ-029 | Say when no saved information is available offline | P2 | Recommended | US-007 | AC-033 |
 | REQ-030 | Ask for a shared password before showing the app, using the same login screen as Marin Budget | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-034, 035 |
+| REQ-032 | The home page is a set of cards, one for each tool. The Vendors card opens the vendor lookup | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-037 |
 | REQ-031 | Each vendor card opens that vendor\'s own page, laid out like a contract page in Marin Budget | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-036 |
 
 ## 9. Content
@@ -218,6 +219,7 @@ See `marin-digital-standards/security`.
 - **AC-034:** Given a new browser tab, when the app opens, then only the login screen shows, and a wrong password is refused.
 - **AC-035:** Given the right password, when entered, then the app opens and stays open in that tab, including offline.
 - **AC-036:** Given the vendor list, when a vendor's name is selected, then that vendor's page shows its categories and contacts, online or offline. Selecting a category there opens the list filtered to it.
+- **AC-037:** Given the home page, when "Vendors" is selected, then the vendor list opens, online or offline.
 
 ## 16. Open questions
 

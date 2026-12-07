@@ -12,7 +12,7 @@ Builds the demonstration described in [SPEC.md](../SPEC.md). One step per sessio
 
 ## Decisions for the build
 
-- The vendor lookup is the home page. Add a home page for several tools only when a second tool exists.
+- The home page is a set of cards. The vendor lookup has its own page.
 - Follow `marin-skills/marin-app-builder`, "Data-browsing apps". Read `marin-mentions` source before writing the list, and copy it.
 - The filter column comes from `filters.json` and the shell: Search, then a "Categories" checkbox group, A to Z. (Settles OQ-07.)
 - One card for each vendor, with all its categories and contacts. (Settles OQ-08.)
@@ -21,6 +21,7 @@ Builds the demonstration described in [SPEC.md](../SPEC.md). One step per sessio
 
 ## Changes after step 4
 
+- The home page is a set of cards from `home.json`. The vendor lookup is on `vendors.html` (REQ-032, AC-037). This replaces the earlier "lookup is the home page" decision.
 - Removed the purchasing authority line (REQ-019, AC-020 retired).
 - A card opens the vendor's own page (`vendor.html`), which holds the contacts (REQ-031, AC-036). Cards stay without contacts.
 - The list's action buttons sit with Sort above the results. A category on a vendor's page opens the filtered list.
@@ -76,7 +77,11 @@ Still open: screen reader, 200% browser zoom by hand, County phones and tablets,
 - **Covers:** REQ-024. AC-025 to 028.
 - **Check:** applicable WCAG 2.2 AA criteria pass. The owner tries it on a County device.
 
-### 6. Launch
+### 6. Launch (in progress)
+
+Done on 2026-12-07: GitHub Pages is on, the live app was tested, and the starter docs were replaced.
+
+Still open: the shared `marin-ui` and builder skill items below, which wait for the results toolbar work to finish, and deleting this plan after step 5.
 
 - The owner turns on GitHub Pages. Check the shared link opens the app.
 - Replace the template text in `README.md`, `AGENTS.md`, `CHANGELOG.md` and `docs/development.md`.

@@ -150,7 +150,7 @@ def render_html(text: str, config: dict) -> str:
     return result
 
 
-PAGES = ("index.html", "vendor.html")
+PAGES = ("index.html", "vendors.html", "vendor.html")
 
 
 def sync(root: Path, *, write: bool = False) -> bool:
