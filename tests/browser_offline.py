@@ -118,11 +118,15 @@ def run() -> None:
         # A server error, then a connection too slow to wait for: the saved copy shows.
         for switch, value, back in (("failing", True, False), ("delay", 7.0, 0.0)):
             setattr(Server, switch, value)
-            page.goto(list_url)
+            began = time.time()
+            # Slow: the page, then its files, then its fonts can each wait out the worker's 5 seconds before the saved
+            # copy is used, so allow well over the usual 15 seconds.
+            page.goto(list_url, timeout=60000)
             page.wait_for_selector(OFFLINE, timeout=45000)
+            print(f"  saved copy shown {time.time() - began:.0f}s after opening when {switch}", flush=True)
             require(page.locator(CARDS).count() == COUNT, f"Saved data shows when {switch}")
             setattr(Server, switch, back)
-        page.goto(list_url, wait_until="networkidle")
+        page.goto(list_url, wait_until="networkidle", timeout=60000)
 
         # A new tab with no connection, a month later: password, then the saved list.
         disconnect(context, True)
