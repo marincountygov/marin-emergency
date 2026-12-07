@@ -119,12 +119,20 @@ def run() -> None:
         for switch, value, back in (("failing", True, False), ("delay", 7.0, 0.0)):
             setattr(Server, switch, value)
             began = time.time()
-            # Slow: the page, then its files, then its fonts can each wait out the worker's 5 seconds before the saved
-            # copy is used, so allow well over the usual 15 seconds.
+            # Slow: the page and then the vendor data each wait out the worker's 5 seconds before the saved copy is used,
+            # so allow well over the usual 15 seconds.
             page.goto(list_url, timeout=60000)
             page.wait_for_selector(OFFLINE, timeout=45000)
             print(f"  saved copy shown {time.time() - began:.0f}s after opening when {switch}", flush=True)
+            # A page opened from a saved page still tries the network first.
+            if switch == "delay":
+                require(page.evaluate("performance.getEntriesByType('navigation')[0].responseStart") > 4000,
+                        "A new page tries the network before the saved copy")
             require(page.locator(CARDS).count() == COUNT, f"Saved data shows when {switch}")
+            # Only the page and the vendor data wait for the network; its other files come from the saved copy at once.
+            waited = page.evaluate("""() => performance.getEntriesByType('resource')
+                .filter(r => r.duration > 3000 && !r.name.endsWith('/data/vendors.json')).map(r => r.name)""")
+            require(not waited, f"Waited again for {waited} when {switch}")
             setattr(Server, switch, back)
         page.goto(list_url, wait_until="networkidle", timeout=60000)
 
