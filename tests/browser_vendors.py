@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""The vendor lookup in a real browser: the list, filter, search, sort, each vendor's page and narrow screens."""
+from __future__ import annotations
+
+import json
+
+from browser_smoke import ROOT, configure, serve
+
+DATA = json.loads((ROOT / "data/vendors.json").read_text(encoding="utf-8"))
+VENDORS = DATA["@graph"]
+CARDS = "#vendor-list > li:visible"
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def names(page) -> list[str]:
+    return page.locator(f"{CARDS} h3").all_inner_texts()
+
+
+def run() -> None:
+    from playwright.sync_api import sync_playwright
+
+    ordered = sorted(v["name"] for v in VENDORS)
+    ppe = sorted(v["name"] for v in VENDORS if "PPE" in v["keywords"])
+    with serve() as base_url, sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        context = browser.new_context(viewport={"width": 1280, "height": 900})
+        context.add_init_script("try { sessionStorage.setItem('marin-emergency-unlocked', '1') } catch (e) {}")
+        problems, _ = configure(context, base_url)
+        page = context.new_page()
+        page.goto(base_url, wait_until="networkidle")
+        page.wait_for_selector(CARDS)
+        require(names(page) == ordered, "Every vendor is listed, A to Z")
+        line = page.locator(".results-line")
+        require(line.inner_text() == f"{len(VENDORS)} vendors", f"Count line: {line.inner_text()}")
+        require(page.locator("#start marin-actions").count() == 1
+                and page.locator(".action-toolbar > marin-sort + marin-actions").count() == 1,
+                "One group of action buttons, with Sort")
+        require(page.locator("#vendor-updated").inner_text().startswith("Last updated: "), "Last update is shown")
+        body = page.locator("#start").inner_text()
+        require("This is a demonstration." in body, "The notice is shown")
+        require("Only authorized staff" not in body, "The removed line stays removed")
+        require("$" not in body, "No money is shown")
+        require(page.locator("#vendor-list").locator("button, input, select").count() == 0, "The list is read-only")
+
+        page.get_by_role("button", name="Name, Z to A").click()
+        require(names(page) == ordered[::-1], "Z to A")
+        page.get_by_role("button", name="Name, A to Z").click()
+
+        page.goto(f"{base_url}?category=PPE", wait_until="networkidle")
+        page.wait_for_selector(CARDS)
+        require(names(page) == ppe, f"Category filter: {names(page)}")
+        require(page.locator(".results-line").inner_text() == f"{len(ppe)} vendors / PPE", "Count line names the category")
+
+        page.goto(base_url, wait_until="networkidle")
+        page.wait_for_selector(CARDS)
+        search = page.locator("#vendor-search")
+        search.fill("example vendor c")
+        page.wait_for_function("() => document.querySelectorAll('#vendor-list > li:not([hidden])').length === 1")
+        require(names(page) == ["Example Vendor C"], "Search by name")
+        search.fill("nothing like this")
+        page.wait_for_selector("#vendor-none:not([hidden])")
+        require(not names(page), "No cards when nothing matches")
+
+        # A card opens the vendor's own page, which holds its contacts.
+        first = VENDORS[0]
+        page.goto(base_url, wait_until="networkidle")
+        page.wait_for_selector(CARDS)
+        links = page.locator("#vendor-list h3 a")
+        require(links.count() == len(VENDORS), "Every card is a link")
+        require(not page.locator("#vendor-list a[href^='tel:'], #vendor-list a[href^='mailto:']").count(), "Contacts are on the vendor page")
+        page.get_by_role("link", name=first["name"], exact=True).click()
+        page.wait_for_url(f"**/vendor.html?id={first['identifier']}")
+        page.wait_for_selector("#vendor-page:not([hidden])")
+        require(page.locator("main h1").inner_text() == first["name"] and page.locator("h1").count() == 1, "One heading, the vendor")
+        require(page.title() == f"{first['name']} | Marin Emergency", "The tab names the vendor")
+        shown = page.locator("#vendor-page").inner_text()
+        for value in [*first["keywords"], *(c[k] for c in first["contactPoint"] for k in ("name", "email")),
+                      *(c["telephone"].removeprefix("+1-") for c in first["contactPoint"])]:
+            require(value in shown, f"{first['name']} is missing {value}")
+        require(page.locator("#vendor-updated").inner_text().startswith("Last updated: "), "Last update is on the page")
+        require("$" not in shown, "No money is shown")
+
+        for vendor in VENDORS:
+            page.goto(f"{base_url}vendor.html?id={vendor['identifier']}", wait_until="networkidle")
+            page.wait_for_selector("#vendor-page:not([hidden])")
+            hrefs = page.locator("#vendor-contacts a").evaluate_all("links => links.map(a => a.getAttribute('href'))")
+            expected = [value for c in vendor["contactPoint"] for value in (
+                "tel:" + c["telephone"].replace("-", "") if "telephone" in c else None,
+                "mailto:" + c["email"] if "email" in c else None) if value]
+            require(hrefs == expected, f"{vendor['name']}: call and email links: {hrefs}")
+            text = page.locator("#vendor-contacts").inner_text()
+            for key, words in (("telephone", "Phone number not available"), ("email", "Email address not available")):
+                require(text.count(words) == sum(key not in c for c in vendor["contactPoint"]), f"{vendor['name']}: {words}")
+            for link in page.locator("#vendor-contacts a").all():
+                require(link.bounding_box()["height"] >= 44, "A link is tall enough to tap")
+        link = page.locator("#vendor-contacts a").first
+        require("email" in link.text_content().lower() or "phone" in link.text_content().lower(), "The link says its kind")
+
+        # A category on a vendor's page opens the list filtered to it.
+        for category in sorted({k for v in VENDORS for k in v["keywords"]}):
+            vendor = next(v for v in VENDORS if category in v["keywords"])
+            expected = sorted(v["name"] for v in VENDORS if category in v["keywords"])
+            page.goto(f"{base_url}vendor.html?id={vendor['identifier']}", wait_until="networkidle")
+            page.locator("#vendor-facts").get_by_role("link", name=category, exact=True).click()
+            page.wait_for_selector(".results-line")
+            require(names(page) == expected, f"{category}: {names(page)}")
+            require(page.locator(".results-line").inner_text().endswith(f"/ {category}"), f"{category} is the chosen filter")
+
+        page.goto(f"{base_url}vendor.html?id=nothing", wait_until="networkidle")
+        page.wait_for_selector("#vendor-missing:not([hidden])")
+        require(page.locator("#vendor-page").is_hidden(), "No empty page for an unknown vendor")
+
+        require(not problems, "; ".join(problems))
+
+        for width in (320, 360, 768):
+            page.set_viewport_size({"width": width, "height": 800})
+            for path, ready in (("", CARDS), (f"vendor.html?id={first['identifier']}", "#vendor-page:not([hidden])")):
+                page.goto(base_url + path, wait_until="networkidle")
+                page.wait_for_selector(ready)
+                require(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
+                        f"Sideways scrolling at {width}px: {path or 'list'}")
+        # Long email addresses wrap on the narrowest phone.
+        page.set_viewport_size({"width": 320, "height": 700})
+        for vendor in VENDORS:
+            page.goto(f"{base_url}vendor.html?id={vendor['identifier']}", wait_until="networkidle")
+            page.wait_for_selector("#vendor-contacts a, #vendor-contacts dd")
+            require(page.evaluate("document.documentElement.scrollWidth <= innerWidth"),
+                    f"Sideways scrolling at 320px: {vendor['name']}")
+        require(page.locator("[role=status] > #vendor-offline").count() == 1, "The offline message is announced")
+        browser.close()
+    print("Browser vendor lookup: PASS")
+
+
+if __name__ == "__main__":
+    run()

@@ -7,12 +7,15 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <!-- END generated security meta -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>APP_NAME | Marin County</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23000'/%3E%3Cg fill='none' stroke='%23e5b53b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' transform='translate(9,9) scale(1.25)'%3E%3Crect width='7' height='7' x='3' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='14' rx='1'/%3E%3Crect width='7' height='7' x='3' y='14' rx='1'/%3E%3C/g%3E%3C/svg%3E">
-    <meta name="description" content="APP_DESCRIPTION">
+    <title>Marin Emergency | Marin County</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23000'/%3E%3Cg fill='none' stroke='%23e5b53b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' transform='translate(9,9) scale(1.25)'%3E%3Cpath d='M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762'/%3E%3C/g%3E%3C/svg%3E">
+    <meta name="description" content="Emergency tools for County staff">
     <link rel="stylesheet" href="vendor/marinos/marinos.css">
     <link rel="stylesheet" href="assets/app.css">
+    <script src="assets/gate.js"></script>
     <script src="vendor/marinos/marinos.js" defer></script>
+    <script src="assets/results-line.js" defer></script>
+    <script src="assets/data.js" defer></script>
     <script src="assets/app.js" defer></script>
   </head>
   <body>
@@ -24,13 +27,10 @@
 
     <marin-os-banner></marin-os-banner>
 
-    <marin-app-header app-name="APP_NAME" app-description="APP_DESCRIPTION">
+    <marin-app-header app-name="Marin Emergency" app-description="Emergency tools for County staff">
       <template data-icon>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="7" height="7" x="3" y="3" rx="1"/>
-          <rect width="7" height="7" x="14" y="3" rx="1"/>
-          <rect width="7" height="7" x="14" y="14" rx="1"/>
-          <rect width="7" height="7" x="3" y="14" rx="1"/>
+          <path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/>
         </svg>
       </template>
     </marin-app-header>
@@ -38,19 +38,42 @@
     <main id="main" class="container app-main" tabindex="-1">
       <!-- Keep the primary workflow first; the shell uses it as the default view. -->
       <section id="start" class="app-page-heading" data-tab-section="start" aria-labelledby="start-heading">
-        <h2 id="start-heading">Start the primary task</h2>
-        <!-- Every page has its action buttons below its title; the shell draws them (App Shell 2.21.0). -->
-        <marin-actions context="page" for="#start" file-name="APP_REPO"></marin-actions>
-        <p>Replace this content with the APP_NAME workflow.</p>
+        <h2 id="start-heading" class="visually-hidden">Vendors</h2>
+        <div class="app-alert app-alert--warning">This is a demonstration. All vendors and contacts are made up. Do not use them.</div>
+        <p id="vendor-loading" role="status">Loading Marin Emergency…</p>
+        <p id="vendor-error" role="alert" hidden>Vendor information could not be loaded. Try reloading the page.</p>
+
+        <p id="vendor-unsaved" role="alert" hidden>No saved vendor information is on this device. Connect to the internet to load it.</p>
+        <div role="status"><p id="vendor-offline" class="app-alert app-alert--warning" hidden>You are offline. Showing saved vendor information.</p></div>
+
+        <div id="vendor-lookup" class="search-layout" hidden>
+          <div class="search-side" data-filter-column="filters.json" data-filter-name="vendors"></div>
+          <div class="search-results">
+            <div class="mm-results-summary">
+              <p class="app-help-text" data-filter-results></p>
+              <p class="app-help-text" id="vendor-updated"></p>
+            </div>
+            <div class="action-toolbar">
+              <marin-sort id="vendor-sort" for="#vendor-list" choices="az za"></marin-sort>
+              <!-- The page's one group of action buttons sits with Sort, above the results. -->
+              <marin-actions context="page" for="#start" file-name="marin-emergency-vendors"></marin-actions>
+            </div>
+            <p id="vendor-none" hidden>No approved vendors match your search.</p>
+            <ul id="vendor-list" class="search-results-list search-results-list--2" aria-label="Vendors"></ul>
+          </div>
+        </div>
       </section>
 
       <!-- Supply app-owned content only; the shell generates sections and headings. -->
-      <marin-app-info app-name="APP_NAME" repo="APP_REPO" security-src="security.json">
+      <marin-app-info app-name="Marin Emergency" repo="marin-emergency" security-src="security.json">
         <template data-about>
-          <p>Add task-specific and about info here.</p>
+          <p>Marin Emergency holds emergency tools for County staff. The first tool looks up vendors by service category. Each vendor has a page that shows how to reach them.</p>
+          <p>This is a demonstration. Every vendor, person, email and phone number is made up.</p>
+          <p>After you open it once while connected, it works without a connection. It saves its own files and the vendor list on your device.</p>
         </template>
         <template data-accessibility>
-          <p>Document accessibility support, known issues, and how users can report an accessibility problem.</p>
+          <p>Marin Emergency aims to meet WCAG 2.2 AA. Search, filters and results are standard form controls and lists, and result counts are announced as they change.</p>
+          <p>A formal accessibility review has not been completed yet. If you find a problem, use the Feedback button or contact the County's innovation team.</p>
         </template>
       </marin-app-info>
     </main>
@@ -58,6 +81,6 @@
     <!-- The footer draws the MarinOS links, the app links and the feedback link. To use the app's own feedback form, add
          feedback-url="https://..." (a full https address); leave it out to use the MarinOS form. A page below the home page
          sets app-url="../" so its footer links open the home page's sections. -->
-    <marin-app-footer app-name="APP_NAME"></marin-app-footer>
+    <marin-app-footer app-name="Marin Emergency"></marin-app-footer>
   </body>
 </html>

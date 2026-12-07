@@ -1,12 +1,36 @@
-# APP_NAME
+# Marin Emergency
 
 ## About this app
 
-- **Purpose:** APP_DESCRIPTION
-- **Audience:**
-- **Owner:** APP_OWNER
-- **Repo:** APP_REPO
-- **Status:** Not yet built
+- **Purpose:** Emergency tools for County staff
+- **Audience:** Staff
+- **Owner:** County of Marin
+- **Repo:** marin-emergency
+- **Status:** In planning. See [SPEC.md](SPEC.md) and [PROJECT-BRIEF.md](PROJECT-BRIEF.md).
+
+## Login screen
+
+The page loads `assets/gate.js` first. Until the password is entered in the tab, the page is hidden and a password form shows; the choice is kept for the tab (`sessionStorage`). Only a SHA-256 hash of the password is in the file. To change the password, replace `HASH` with `printf '%s' NEWPASSWORD | shasum -a 256`. This is a gate in the browser, not access control: the page and data files are static files and can be requested directly. Do not add real vendor data behind it.
+
+## Pages
+
+`index.html` lists the vendors. `vendor.html?id=V001` is one vendor's page. Both carry the password screen and the security policy.
+
+## Offline use
+
+`sw.js` saves the app's own files and `data/vendors.json` on the device. The network comes first; the saved copy shows when there is no connection, the server returns an error, or none answers within 5 seconds, however old it is. Saved copies are named with a `marin-emergency-` prefix, because MarinOS apps share one web address. When the page starts loading a new file, add it to `FILES` in `sw.js`.
+
+A browser can still delete saved copies itself, for example when the device runs low on space.
+
+## Vendor data
+
+The vendor lookup reads `data/vendors.json` (Schema.org `Organization` and `ContactPoint`). Every vendor, person, email and phone number in it is made up. Do not add real data.
+
+To update it:
+
+1. Edit `data/vendors.json` and set `dateModified` to the current date and time.
+2. Run `bash scripts/check.sh`. It names anything missing or not allowed.
+3. Open a pull request. Merge only when its check passes, so a bad file is never published.
 
 ## Getting started
 

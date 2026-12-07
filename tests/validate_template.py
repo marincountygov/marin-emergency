@@ -168,10 +168,16 @@ def main() -> None:
     sources = [attrs.get("src") for attrs in scripts]
     require(sources.count("vendor/marinos/marinos.js") == 1 and sources.count("assets/app.js") == 1,
             "Load one shell script and one application script")
+    require(sources.index("assets/gate.js") < sources.index("vendor/marinos/marinos.js"), "Load the login screen first")
+    vendor_page = (ROOT / "vendor.html").read_text(encoding="utf-8")
+    require(vendor_page.index("assets/gate.js") < vendor_page.index("vendor/marinos/marinos.js"), "The vendor page has the login screen")
+    require("marincounty" not in (ROOT / "assets/gate.js").read_text(encoding="utf-8"), "Keep only a hash of the password")
     require(sources.index("vendor/marinos/marinos.js") < sources.index("assets/app.js"),
             "The shell must load before the app")
     for attrs in scripts:
-        require("defer" in attrs and "async" not in attrs, "Keep ordered deferred scripts")
+        # The login screen runs before the page draws, so nothing shows ahead of it.
+        if attrs.get("src") != "assets/gate.js":
+            require("defer" in attrs and "async" not in attrs, "Keep ordered deferred scripts")
     for relative in styles + sources + [info.get("security-src", "security.json")]:
         if relative and not re.match(r"(?:[a-z]+:|//)", relative, re.I):
             require((ROOT / relative).is_file(), f"Missing local resource: {relative}")

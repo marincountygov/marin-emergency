@@ -189,7 +189,22 @@ def run(screenshots: Path | None, in_memory: bool = False) -> None:
         try:
             if screenshots:
                 screenshots.mkdir(parents=True, exist_ok=True)
+            # Login screen, in a fresh context (nothing remembered).
+            if not in_memory:
+                gate = browser.new_page()
+                gate.goto(base_url)
+                gate.wait_for_selector("#gate-password")
+                require(not gate.locator("marin-app-header").is_visible(), "The page is hidden behind the login screen")
+                gate.fill("#gate-password", "wrong")
+                gate.click(".gate__button")
+                gate.wait_for_selector("#gate-error:not([hidden])")
+                gate.fill("#gate-password", "marincounty")
+                gate.click(".gate__button")
+                gate.wait_for_selector("marin-app-header .app-title__link")
+                require(gate.locator("#gate-password").count() == 0, "The right password opens the page")
+                gate.close()
             context = browser.new_context(viewport={"width": 1440, "height": 960}, color_scheme="light")
+            context.add_init_script("try { sessionStorage.setItem('marin-emergency-unlocked', '1') } catch (e) {}")
             problems, external = configure(context, base_url)
             page = context.new_page()
             page = navigate(context, page, base_url)
@@ -210,7 +225,7 @@ def run(screenshots: Path | None, in_memory: bool = False) -> None:
                     == ["About", "Security", "Accessibility", "Tech", "Updates"], "Footer links differ")
             require(page.locator(".app-footer__local .app-footer__app-name").evaluate("el => el.tagName") == "SPAN",
                     "Footer app name should remain plain text")
-            require(page.locator(".app-icon svg rect").count() == 4, "Starter icon did not render")
+            require(page.locator(".app-icon svg path").count() == 1, "The app icon did not render")
             home = page.locator(".app-title-row h1 > a.app-title__link[href='./']")
             require(home.count() == 1, "The app title is not the home link")
             require(page.locator(".app-title-row a[href='./']").count() == 1,
@@ -290,6 +305,7 @@ def run(screenshots: Path | None, in_memory: bool = False) -> None:
 
             for width, mode in ((390, "dark"), (320, "light")):
                 mobile_context = browser.new_context(viewport={"width": width, "height": 844}, color_scheme=mode)
+                mobile_context.add_init_script("try { sessionStorage.setItem('marin-emergency-unlocked', '1') } catch (e) {}")
                 mobile_problems, _ = configure(mobile_context, base_url)
                 mobile = mobile_context.new_page()
                 mobile = navigate(mobile_context, mobile, base_url)

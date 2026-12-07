@@ -1,0 +1,337 @@
+{
+  "@context": "https://schema.org",
+  "dateModified": "2026-12-07T10:24:00-08:00",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "identifier": "V001",
+      "name": "Example Vendor A",
+      "keywords": [
+        "Aggregate Materials & Sand"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 1",
+          "telephone": "+1-415-555-0101",
+          "email": "contact1@vendor-a.example.com"
+        },
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 2",
+          "telephone": "+1-415-555-0102",
+          "email": "contact2@vendor-a.example.com"
+        },
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 3",
+          "telephone": "+1-415-555-0103",
+          "email": "contact3@vendor-a.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V002",
+      "name": "Example Vendor B",
+      "keywords": [
+        "Construction"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 4",
+          "telephone": "+1-415-555-0104",
+          "email": "contact4@vendor-b.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V003",
+      "name": "Example Vendor C",
+      "keywords": [
+        "Flood Barriers",
+        "Flood Control Materials"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 5",
+          "telephone": "+1-415-555-0105",
+          "email": "contact5@vendor-c.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V004",
+      "name": "Example Vendor D",
+      "keywords": [
+        "Flood Control Materials"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 6",
+          "telephone": "+1-415-555-0106",
+          "email": "contact6@vendor-d.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V005",
+      "name": "Example Vendor E",
+      "keywords": [
+        "Heavy Equipment Rentals"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 7",
+          "email": "contact7@vendor-e.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V006",
+      "name": "Example Vendor F",
+      "keywords": [
+        "Language Services"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 8",
+          "telephone": "+1-415-555-0108",
+          "email": "contact8@vendor-f.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V007",
+      "name": "Example Vendor G",
+      "keywords": [
+        "MRO Products & Industrial Supplies"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 9",
+          "telephone": "+1-415-555-0109",
+          "email": "contact9@vendor-g.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V008",
+      "name": "Example Vendor H",
+      "keywords": [
+        "Meal Delivery"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 10",
+          "telephone": "+1-415-555-0110"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V009",
+      "name": "Example Vendor I",
+      "keywords": [
+        "PPE"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 11",
+          "telephone": "+1-415-555-0111",
+          "email": "contact11@vendor-i.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V010",
+      "name": "Example Vendor J",
+      "keywords": [
+        "Sandbag filling machine"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 12",
+          "telephone": "+1-415-555-0112",
+          "email": "contact12@vendor-j.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V011",
+      "name": "Example Vendor K",
+      "keywords": [
+        "Aggregate Materials & Sand"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 13",
+          "telephone": "+1-415-555-0113",
+          "email": "contact13@vendor-k.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V012",
+      "name": "Example Vendor L",
+      "keywords": [
+        "Construction"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 14",
+          "telephone": "+1-415-555-0114",
+          "email": "contact14@vendor-l.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V013",
+      "name": "Example Vendor M",
+      "keywords": [
+        "Flood Barriers"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 15",
+          "telephone": "+1-415-555-0115",
+          "email": "contact15@vendor-m.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V014",
+      "name": "Example Vendor N",
+      "keywords": [
+        "Flood Control Materials"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 16",
+          "telephone": "+1-415-555-0116",
+          "email": "contact16@vendor-n.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V015",
+      "name": "Example Vendor O",
+      "keywords": [
+        "Heavy Equipment Rentals"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 17",
+          "telephone": "+1-415-555-0117",
+          "email": "contact17@vendor-o.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V016",
+      "name": "Example Vendor P",
+      "keywords": [
+        "Language Services"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 18",
+          "telephone": "+1-415-555-0118",
+          "email": "contact18@vendor-p.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V017",
+      "name": "Example Vendor Q",
+      "keywords": [
+        "MRO Products & Industrial Supplies"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 19",
+          "telephone": "+1-415-555-0119",
+          "email": "contact19@vendor-q.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V018",
+      "name": "Example Vendor R",
+      "keywords": [
+        "Meal Delivery"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 20",
+          "telephone": "+1-415-555-0120",
+          "email": "contact20@vendor-r.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V019",
+      "name": "Example Vendor S",
+      "keywords": [
+        "PPE"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 21",
+          "telephone": "+1-415-555-0121",
+          "email": "contact21@vendor-s.example.com"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "identifier": "V020",
+      "name": "Example Vendor T",
+      "keywords": [
+        "Sandbag filling machine"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "name": "Example Contact 22",
+          "telephone": "+1-415-555-0122",
+          "email": "contact22@vendor-t.example.com"
+        }
+      ]
+    }
+  ]
+}
