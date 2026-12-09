@@ -16,13 +16,11 @@ const DATA_FILE = "data/vendors.json";
 const FILES = [
   "./",
   "vendors.html",
-  "vendor.html",
   "assets/app.css",
   "assets/app.js",
   "assets/data.js",
   "assets/gate.js",
   "assets/results-line.js",
-  "assets/vendor.js",
   "assets/vendors.js",
   DATA_FILE,
   "filters.json",

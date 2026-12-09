@@ -23,7 +23,7 @@ Builds the demonstration described in [SPEC.md](../SPEC.md). One step per sessio
 
 - The home page is a set of cards from `home.json`. The vendor lookup is on `vendors.html` (REQ-032, AC-037). This replaces the earlier "lookup is the home page" decision.
 - Removed the purchasing authority line (REQ-019, AC-020 retired).
-- A card opens the vendor's own page (`vendor.html`), which holds the contacts (REQ-031, AC-036). Cards stay without contacts.
+- A card opens the vendor's own page (`vendors.html?vendor=V001`), which holds the contacts (REQ-031, AC-036). Cards stay without contacts.
 - The list's action buttons sit with Sort above the results. A category on a vendor's page opens the filtered list.
 
 ## Steps
@@ -83,7 +83,7 @@ Done on 2026-12-07: GitHub Pages is on, the live app was tested, and the starter
 
 Shared updates made on 2026-12-07: the offline pattern, the `heart-handshake` and `store` icons and the long-email fix are in `marin-ui` 1.58.0, and the builder skill points to the offline pattern.
 
-Still open: delete this plan after step 5. When a shell release includes `marin-ui` 1.58.0, install it and remove the app's own `.link-context-nowrap` rule in `assets/app.css`.
+Still open: delete this plan after step 5.
 
 - The owner turns on GitHub Pages. Check the shared link opens the app.
 - Replace the template text in `README.md`, `AGENTS.md`, `CHANGELOG.md` and `docs/development.md`.

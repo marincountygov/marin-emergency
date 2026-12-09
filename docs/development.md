@@ -7,8 +7,7 @@ Run and check commands are in the [README](../README.md). Browser tests need Pyt
 | File | Does |
 |---|---|
 | `index.html`, `assets/app.js`, `home.json` | The home page and its cards |
-| `vendors.html`, `assets/vendors.js` | The vendor list |
-| `vendor.html`, `assets/vendor.js` | One vendor's page (`vendor.html?id=V001`) |
+| `vendors.html`, `assets/vendors.js` | The vendor list, and each vendor's page (`vendors.html?vendor=V001`) |
 | `assets/data.js` | Loads the data for the list and vendor pages, and shows the offline and error states |
 | `assets/results-line.js` | The count line above the list |
 | `filters.json` | The filter column the shell draws |

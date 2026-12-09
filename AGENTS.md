@@ -25,6 +25,6 @@ Start a change from the same source.
 - Line above the results (`assets/results-line.js` and its styles): Marin Census.
 - Filter column and card list: Marin Software and the shell's filter column.
 - Sort and action buttons in one toolbar: Marin Mentions.
-- A vendor's page and its facts box (`vendor.html`, `.facts`): Marin Budget's contract page.
+- Cards and a vendor's page (`assets/vendors.js`): Marin Jobs. The shell draws both.
 - Home page cards: Marin Pulse.
 - Offline use (`sw.js`): new here; no other app has it yet.

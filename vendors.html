@@ -37,7 +37,6 @@
 
     <main id="main" class="container app-main" tabindex="-1">
       <section id="start" class="app-page-heading" aria-labelledby="start-heading">
-        <h2 id="start-heading" class="visually-hidden">Vendors</h2>
         <div class="app-alert app-alert--warning">This is a demonstration. All vendors and contacts are made up. Do not use them.</div>
         <p id="vendor-loading" role="status">Loading Marin Emergency…</p>
         <p id="vendor-error" role="alert" hidden>Vendor information could not be loaded. Try reloading the page.</p>
@@ -48,6 +47,7 @@
         <div id="vendor-lookup" class="search-layout" hidden>
           <div class="search-side" data-filter-column="filters.json" data-filter-name="vendors"></div>
           <div class="search-results">
+            <h2 id="start-heading" class="visually-hidden">Vendors</h2>
             <div class="mm-results-summary">
               <p class="app-help-text" data-filter-results></p>
               <p class="app-help-text" id="vendor-updated"></p>
@@ -55,12 +55,13 @@
             <div class="action-toolbar">
               <marin-sort id="vendor-sort" for="#vendor-list" choices="az za"></marin-sort>
               <!-- The page's one group of action buttons sits with Sort, above the results. -->
-              <marin-actions context="page" for="#start" file-name="marin-emergency-vendors"></marin-actions>
+              <marin-actions context="page" for="#vendor-list" file-name="marin-emergency-vendors"></marin-actions>
             </div>
             <p id="vendor-none" hidden>No approved vendors match your search.</p>
-            <ul id="vendor-list" class="search-results-list search-results-list--2" aria-label="Vendors"></ul>
+            <ul id="vendor-list" class="search-results-list" aria-label="Vendors"></ul>
           </div>
         </div>
+        <div id="vendor-page" hidden></div>
       </section>
 
     </main>

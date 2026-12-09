@@ -153,15 +153,18 @@ def run() -> None:
         page.locator(f"{CARDS}:visible h3 a").first.click()
         page.wait_for_selector("#vendor-page:not([hidden])")
         page.wait_for_selector(OFFLINE)
-        require(page.locator("#vendor-contacts a").count() > 0, "Contacts are available offline")
-        page.go_back()
-        page.wait_for_selector(f"{CARDS}:visible")
+        require(page.locator("#vendor-page section a").count() > 0, "Contacts are available offline")
 
-        # The connection returns with newer data.
+        # The connection returns with newer data while a vendor's page is open: it and the list are drawn again.
+        opened = page.url.split("vendor=")[1]
         changed = json.loads(json.dumps(DATA))
         changed["@graph"][0]["name"] = "Example Vendor Changed"
+        next(v for v in changed["@graph"] if v["identifier"] == opened)["contactPoint"][0]["name"] = "Example Contact Changed"
         Server.data = json.dumps(changed).encode()
         disconnect(context, False)
+        page.wait_for_selector("#vendor-page dd:text-is('Example Contact Changed')")
+        page.go_back()
+        page.wait_for_selector(f"{CARDS}:visible")
         page.wait_for_selector(f"{CARDS} h3 a:text-is('Example Vendor Changed')", state="attached")
         page.wait_for_selector("#vendor-offline", state="hidden")
         require(page.locator(CARDS).count() == COUNT, "The list is redrawn, not added to")
@@ -183,7 +186,7 @@ def run() -> None:
 
         # The home page opens offline too.
         page.goto(base_url)
-        page.wait_for_selector(".directory-card")
+        page.wait_for_selector("#start .app-card")
 
         require(not errors, "; ".join(errors))
         browser.close()

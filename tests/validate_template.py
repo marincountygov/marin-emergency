@@ -169,7 +169,7 @@ def main() -> None:
     require(sources.count("vendor/marinos/marinos.js") == 1 and sources.count("assets/app.js") == 1,
             "Load one shell script and one application script")
     require(sources.index("assets/gate.js") < sources.index("vendor/marinos/marinos.js"), "Load the login screen first")
-    for name in ("vendors.html", "vendor.html"):
+    for name in ("vendors.html",):
         page = (ROOT / name).read_text(encoding="utf-8")
         require(page.index("assets/gate.js") < page.index("vendor/marinos/marinos.js"), f"{name} has the login screen")
     require("marincounty" not in (ROOT / "assets/gate.js").read_text(encoding="utf-8"), "Keep only a hash of the password")
