@@ -1,16 +1,9 @@
-// The vendor data, for the list and for a vendor's page: loads data/vendors.json, says when the page shows a copy saved
-// on the device (sw.js), and gets newer data when the connection returns. A page gives the function that draws it.
+// The vendor data (assets/vendors.js shows it): loads data/vendors.json, says when the page shows a copy saved
+// on the device (sw.js), and gets newer data when the connection returns. The page gives the function that draws it.
 (() => {
   const DATA_URL = "data/vendors.json";
   const $ = (id) => document.getElementById(id);
   const say = (id, visible) => { $(id).hidden = !visible; };
-
-  const make = (tag, className, text) => {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text !== undefined) element.textContent = text;
-    return element;
-  };
 
   const updatedText = (value) => new Intl.DateTimeFormat("en-US", {
     dateStyle: "long", timeStyle: "short", timeZone: "America/Los_Angeles",
@@ -32,9 +25,7 @@
         savedCopy = response.headers.has("X-Saved-Copy");
         const text = await response.text();
         if (text !== shown) {
-          const data = JSON.parse(text);
-          draw(data);
-          $("vendor-updated").textContent = `Last updated: ${updatedText(data.dateModified)}`;
+          draw(JSON.parse(text));
           shown = text;
         }
         say("vendor-error", false);
@@ -62,5 +53,5 @@
     });
   };
 
-  window.marinEmergency = { make, start };
+  window.marinEmergency = { start, updatedText };
 })();
