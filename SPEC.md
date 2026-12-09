@@ -118,7 +118,7 @@ Priorities are Recommended: P1 must have, P2 should have, P3 can wait.
 Recommended wording. It is not yet approved.
 
 - **App name:** Marin Emergency (Confirmed, S3)
-- **Description:** Emergency tools for County staff
+- **Description:** Find emergency tools for County staff
 - **Login:** Password; Log in; Incorrect password.
 - **Page:** Vendor lookup; Service category; Matching vendors; Vendor; Contact; Phone; Email; Last updated: [date and time].
 - **Demonstration notice:** This is a demonstration. All vendors and contacts are made up. Do not use them.

@@ -1,6 +1,8 @@
 # Marin Emergency
 
-Emergency tools for County staff. The first tool is a vendor lookup.
+Find emergency tools for County staff
+
+The first tool is a vendor lookup.
 
 **This is a demonstration.** Every vendor, person, email and phone number is made up. Do not use them.
 
