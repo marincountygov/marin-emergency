@@ -41,26 +41,6 @@ html[data-locked] body > *:not(.gate-main) {
   margin: 0;
 }
 
-/* The line above the results (assets/results-line.js). */
-.mm-results-summary {
-  display: flex;
-  flex-direction: column;
-  margin: 1rem 0 0.5rem;
-}
-
-.mm-results-summary p {
-  margin: 0;
-}
-
-.results-line__count {
-  color: var(--app-text);
-}
-
-.results-line__filters,
-.results-line__slash {
-  color: var(--app-muted);
-}
-
 /* The taller links below would sit lower than their labels. */
 #vendor-page .details {
   align-items: baseline;
