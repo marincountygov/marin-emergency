@@ -22,7 +22,6 @@ Run `bash scripts/check.sh --browser`. Check keyboard use, narrow screens, and l
 Start a change from the same source.
 
 - Password screen (`assets/gate.js` and its styles): Marin Budget, `shared/gate.js`.
-- Line above the results (`assets/results-line.js` and its styles): Marin Census.
 - Filter column and card list: Marin Software and the shell's filter column.
 - Sort and action buttons in one toolbar: Marin Mentions.
 - Cards and a vendor's page (`assets/vendors.js`): Marin Jobs. The shell draws both.

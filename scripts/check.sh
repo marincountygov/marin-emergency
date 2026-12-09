@@ -43,6 +43,7 @@ python3 "$ROOT_DIR/vendor/marinos/audit-links.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-cards.py" "$ROOT_DIR" --fail
 # Copy, Download, Share, Bookmark, Print, RSS and Expand come from <marin-actions> on every page (App Shell 2.21.0); it must list nothing.
 python3 "$ROOT_DIR/vendor/marinos/audit-actions.py" "$ROOT_DIR" --fail
+python3 "$ROOT_DIR/vendor/marinos/audit-results.py" "$ROOT_DIR" --fail
 # Heading levels, form field names and the main landmark (App Shell 2.11.0); it must list no problems.
 python3 "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
 # A home page that is a grid of cards lists them in home.json; this fails when the page does not match it (App Shell 2.17.0). Without home.json it does nothing.
@@ -55,7 +56,6 @@ if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/assets/data.js"
   node --check "$ROOT_DIR/assets/vendors.js"
   node --check "$ROOT_DIR/sw.js"
-  node --check "$ROOT_DIR/assets/results-line.js"
   printf 'JavaScript syntax: PASS\n'
 else
   printf 'SKIP: Node is unavailable; JavaScript syntax was not checked.\n' >&2

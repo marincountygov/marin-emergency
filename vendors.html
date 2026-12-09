@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="assets/app.css">
     <script src="assets/gate.js"></script>
     <script src="vendor/marinos/marinos.js" defer></script>
-    <script src="assets/results-line.js" defer></script>
     <script src="assets/data.js" defer></script>
     <script src="assets/vendors.js" defer></script>
   </head>
@@ -48,10 +47,7 @@
           <div class="search-side" data-filter-column="filters.json" data-filter-name="vendors"></div>
           <div class="search-results">
             <h2 id="start-heading" class="visually-hidden">Vendors</h2>
-            <div class="mm-results-summary">
-              <p class="app-help-text" data-filter-results></p>
-              <p class="app-help-text" id="vendor-updated"></p>
-            </div>
+            <marin-results id="vendor-results" for="#vendor-list"></marin-results>
             <div class="action-toolbar">
               <marin-sort id="vendor-sort" for="#vendor-list" choices="az za"></marin-sort>
               <!-- The page's one group of action buttons sits with Sort, above the results. -->

@@ -20,7 +20,6 @@ const FILES = [
   "assets/app.js",
   "assets/data.js",
   "assets/gate.js",
-  "assets/results-line.js",
   "assets/vendors.js",
   DATA_FILE,
   "filters.json",

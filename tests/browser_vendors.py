@@ -41,12 +41,13 @@ def run() -> None:
         page.wait_for_url("**/vendors.html")
         page.wait_for_selector(CARDS)
         require(names(page) == ordered, "Every vendor is listed, A to Z")
-        line = page.locator(".results-line")
-        require(line.inner_text() == f"{len(VENDORS)} vendors", f"Count line: {line.inner_text()}")
+        page.wait_for_function("() => document.getElementById('vendor-results')?.lineText?.()")
+        line = page.evaluate("document.getElementById('vendor-results').lineText()")
+        require(line == f"{len(VENDORS)} results", f"Count line: {line}")
         require(page.locator('#start marin-actions[context="page"]').count() == 1
                 and page.locator(".action-toolbar > marin-sort + marin-actions").count() == 1,
                 "One group of action buttons, with Sort")
-        require(page.locator("#vendor-updated").inner_text().startswith("Last updated: "), "Last update is shown")
+        require(page.locator("#vendor-results .results-updated").inner_text().startswith("Last updated: "), "Last update is shown")
         body = page.locator("#start").inner_text()
         require("This is a demonstration." in body, "The notice is shown")
         require("Only authorized staff" not in body, "The removed line stays removed")
@@ -62,7 +63,7 @@ def run() -> None:
         page.goto(f"{list_url}?category=PPE", wait_until="networkidle")
         page.wait_for_selector(CARDS)
         require(names(page) == ppe, f"Category filter: {names(page)}")
-        require(page.locator(".results-line").inner_text() == f"{len(ppe)} vendors / PPE", "Count line names the category")
+        require(page.evaluate("document.getElementById('vendor-results').lineText()") == f"{len(ppe)} results / PPE", "Count line names the category")
 
         page.goto(list_url, wait_until="networkidle")
         page.wait_for_selector(CARDS)
@@ -119,9 +120,9 @@ def run() -> None:
             expected = sorted(v["name"] for v in VENDORS if category in v["keywords"])
             page.goto(f"{base_url}vendors.html?vendor={vendor['identifier']}", wait_until="networkidle")
             page.locator("#vendor-page > dl.details").get_by_role("link", name=category, exact=True).click()
-            page.wait_for_selector(".results-line")
+            page.wait_for_function("() => document.getElementById('vendor-results')?.lineText?.()")
             require(names(page) == expected, f"{category}: {names(page)}")
-            require(page.locator(".results-line").inner_text().endswith(f"/ {category}"), f"{category} is the chosen filter")
+            require(page.evaluate("document.getElementById('vendor-results').lineText()").endswith(f"/ {category}"), f"{category} is the chosen filter")
 
         page.goto(f"{base_url}vendors.html?vendor=nothing", wait_until="networkidle")
         page.wait_for_selector("#vendor-page [role=alert]")

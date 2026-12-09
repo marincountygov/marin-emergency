@@ -51,16 +51,8 @@
     const matching = new Set(column.filter(vendors).map((vendor) => vendor.id));
     [...list.children].forEach((card) => { card.hidden = !matching.has(card.dataset.card); });
     column.updateCounts(vendors);
-
-    const state = column.filterState;
-    const chosen = [...(state.groups.category || [])].sort((a, b) => a.localeCompare(b));
-    const search = state.search.trim();
-    const line = window.marinResultsLine;
     $("vendor-none").hidden = matching.size > 0;
-    column.setResults(matching.size, line({
-      count: line.count(matching.size, "vendor", "vendors"),
-      filters: [search && `“${search}”`, line.values(chosen)],
-    }));
+    column.setResults(matching.size);
   };
 
   column.addEventListener("marin-filter-change", apply);
@@ -70,7 +62,7 @@
       .map((vendor) => ({ ...vendor, id: vendor.identifier, contacts: vendor.contactPoint.map((contact) => contact.name) }))
       .sort((a, b) => a.name.localeCompare(b.name));
     updated = updatedText(data.dateModified);
-    $("vendor-updated").textContent = `Last updated: ${updated}`;
+    $("vendor-results").setAttribute("updated", new Date(data.dateModified).toISOString());
     list.innerHTML = window.marinCards(vendors.map(cardOf));
     // The Sort buttons order the cards from data-sort-name; ask again now that there are cards to order.
     window.marinSort($("vendor-sort"), {});

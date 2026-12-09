@@ -147,7 +147,7 @@ def run() -> None:
         log_in(page)
         page.wait_for_selector(OFFLINE)
         require(page.locator(f"{CARDS}:visible").count() == 2, "Saved data filters offline")
-        require(page.locator("#vendor-updated").inner_text().startswith("Last updated: "), "Last update is shown offline")
+        require(page.locator("#vendor-results .results-updated").inner_text().startswith("Last updated: "), "Last update is shown offline")
 
         # A vendor's page opens offline too, from its card.
         page.locator(f"{CARDS}:visible h3 a").first.click()
