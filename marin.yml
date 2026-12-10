@@ -2,6 +2,7 @@ schema: 1
 
 project:
   name: Marin Emergency
+  description: Find emergency tools for County staff
   repo: marin-emergency
   type: app
   owner: County of Marin
@@ -9,7 +10,7 @@ project:
   status: alpha
 
 platform:
-  shell: 3.6.0
+  shell: 3.7.0
 
 deployment:
   target: github-pages
