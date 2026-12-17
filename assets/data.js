@@ -1,5 +1,6 @@
-// The vendor data (assets/vendors.js shows it): loads data/vendors.json, says when the page shows a copy saved
-// on the device (sw.js), and gets newer data when the connection returns. The page gives the function that draws it.
+// The vendor data (assets/vendors.js shows it): loads data/vendors.json, says when a slow or failing connection made
+// the page show the copy saved on the device (sw.js), and gets newer data when the connection returns. The page gives
+// the function that draws it. With no connection at all, the shell's status line says the app is offline instead.
 (() => {
   const DATA_URL = "data/vendors.json";
   const $ = (id) => document.getElementById(id);
@@ -15,7 +16,7 @@
     // Whether the data on the page came from the copy saved on the device.
     let savedCopy = false;
 
-    const connection = () => say("vendor-offline", Boolean(shown) && (savedCopy || !navigator.onLine));
+    const connection = () => say("vendor-saved", Boolean(shown) && savedCopy && navigator.onLine);
 
     const load = async () => {
       try {

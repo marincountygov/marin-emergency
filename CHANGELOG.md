@@ -5,6 +5,7 @@
 - The app can be added to a phone's or tablet's home screen, with its own icon, and opens in its own window.
 - Offline use now comes from the shared MarinOS update. It works as before: the newest vendor information when connected, the saved copy when not.
 - When a new version is ready, the app offers "Update now".
+- With no connection, one message says the app is offline. A separate message now shows only when a slow or failing connection makes the app show saved vendor information.
 
 ## 2026-12-07
 

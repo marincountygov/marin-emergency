@@ -17,7 +17,9 @@ from browser_smoke import PREFIX, ROOT, Handler
 DATA = json.loads((ROOT / "data/vendors.json").read_text(encoding="utf-8"))
 COUNT = len(DATA["@graph"])
 CARDS = "#vendor-list > li"
-OFFLINE = "#vendor-offline:not([hidden])"
+# No connection: the shell's status line says so, and the app's own message stays hidden, so it is said once.
+SHELL_LINE = ".marinos-pwa__line:not([hidden])"
+SAVED = "#vendor-saved:not([hidden])"
 
 
 def require(condition: bool, message: str) -> None:
@@ -29,11 +31,15 @@ class Server(Handler):
     """The app's server, with switches: no connection at all and a changed data file."""
 
     down = False
+    failing = False
     data: bytes | None = None
 
     def do_GET(self) -> None:
         if Server.down:
             self.close_connection = True
+            return
+        if Server.failing:
+            self.send_error(503)
             return
         path = unquote(urlsplit(self.path).path)
         if Server.data is not None and path == PREFIX + "data/vendors.json":
@@ -62,6 +68,12 @@ def server():
 def disconnect(context, off: bool) -> None:
     Server.down = off
     context.set_offline(off)
+
+
+def offline_said(page) -> None:
+    """The shell says the app is offline, once: the app's own message is hidden."""
+    page.wait_for_function("(sel) => [...document.querySelectorAll(sel)].some((l) => l.textContent.startsWith(\"You're offline.\"))", arg=SHELL_LINE)
+    require(not page.locator(SAVED).count(), "One offline message, the shell's")
 
 
 def log_in(page) -> None:
@@ -103,7 +115,17 @@ def run() -> None:
         page.goto(list_url)
         page.wait_for_selector(CARDS)
         page.wait_for_load_state("networkidle")
-        require(not page.locator(OFFLINE).count(), "No offline message while connected")
+        require(not page.locator(SAVED).count() and not page.locator(SHELL_LINE).count(), "No offline message while connected")
+
+        # Connected, but the server fails: the saved copy shows, and the app says why.
+        Server.failing = True
+        page.goto(list_url, timeout=60000)
+        page.wait_for_selector(SAVED, timeout=45000)
+        require(page.locator(CARDS).count() == COUNT, "Saved data shows when the server fails")
+        require(not page.locator(SHELL_LINE).count(), "The shell does not say offline while connected")
+        Server.failing = False
+        page.goto(list_url, wait_until="networkidle")
+        require(not page.locator(SAVED).count(), "The saved-copy message goes when the server answers")
 
         # The app fully closed and opened again with no connection, a month later: password, then the saved list.
         disconnect(context, True)
@@ -114,14 +136,14 @@ def run() -> None:
         page.goto(list_url + "?category=PPE")
         require(page.locator("#gate-password").is_visible(), "The password screen opens offline")
         log_in(page)
-        page.wait_for_selector(OFFLINE)
+        offline_said(page)
         require(page.locator(f"{CARDS}:visible").count() == 2, "Saved data filters offline")
         require(page.locator("#vendor-results .results-updated").inner_text().startswith("Last updated: "), "Last update is shown offline")
 
         # A vendor's page opens offline too, from its card.
         page.locator(f"{CARDS}:visible h3 a").first.click()
         page.wait_for_selector("#vendor-page:not([hidden])")
-        page.wait_for_selector(OFFLINE)
+        offline_said(page)
         require(page.locator("#vendor-page section a").count() > 0, "Contacts are available offline")
 
         # The connection returns with newer data while a vendor's page is open: it and the list are drawn again.
@@ -135,7 +157,7 @@ def run() -> None:
         page.go_back()
         page.wait_for_selector(f"{CARDS}:visible")
         page.wait_for_selector(f"{CARDS} h3 a:text-is('Example Vendor Changed')", state="attached")
-        page.wait_for_selector("#vendor-offline", state="hidden")
+        require(not page.locator(SAVED).count(), "No saved-copy message once newer data is in")
         require(page.locator(CARDS).count() == COUNT, "The list is redrawn, not added to")
         require("?category=PPE" in page.url and page.locator(f"{CARDS}:visible").count() == 2, "The filter is kept")
 
@@ -143,7 +165,7 @@ def run() -> None:
         disconnect(context, True)
         page.goto(list_url)
         page.wait_for_selector(f"{CARDS} h3 a:text-is('Example Vendor Changed')")
-        page.wait_for_selector(OFFLINE)
+        offline_said(page)
 
         # The app is saved but the vendor data is not. (Still offline, so nothing saves it again.)
         page.evaluate("""async () => {
