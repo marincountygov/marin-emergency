@@ -12,7 +12,8 @@ Run and check commands are in the [README](../README.md). Browser tests need Pyt
 | `filters.json` | The filter column the shell draws |
 | `data/vendors.json` | Made-up vendor data |
 | `assets/gate.js` | Password screen |
-| `sw.js` | Offline copy |
+| `sw.js`, `manifest.webmanifest`, `pwa/` | Install and offline copy, written by the App Shell from `pwa:` in `marin.yml` |
+| `catalog-entry.json` | The app's catalog entry; the shell draws the home-screen icons from it |
 | `scripts/check-data.py` | Refuses data that could be real |
 
 ## Adding a tool
@@ -21,9 +22,11 @@ Add a card to `home.json`, run `python3 vendor/marinos/build-home.py .`, then gi
 
 ## Offline use
 
-`sw.js` saves the app's own files and the vendor data on the device. The network comes first. The saved copy shows when there is no connection, the server returns an error, or nothing answers within 5 seconds, however old the copy is. A page opened from the saved copy gets the rest of its files from it at once, and only its vendor data tries the network first. Requests to other sites are left alone.
+The App Shell gives the app install, offline use and updates (`pwa: { install: true, offline: full }` in `marin.yml`). Its `sw.js` saves the app's own files and the vendor data on the device. The network comes first. The saved copy shows when there is no connection, the server returns an error, or nothing answers within 5 seconds, however old the copy is. A page opened from the saved copy gets the rest of its files from it at once, and only its vendor data tries the network first. Requests to other sites are left alone. Cache names start with `marin-emergency:`.
 
-MarinOS apps share one web address, so cache names start with `marin-emergency-`. `tests/browser_offline.py` fails when the page asks for a file that is not in `FILES`.
+The password is asked again after the app is fully closed: `assets/gate.js` keeps it only for the tab or app window.
+
+`audit-pwa.py` fails when a page loads a file `sw.js` does not list; install the shell again to fix it. In `check.sh --browser`, the shell's `browser-pwa.py` tests install, offline, a server error, a slow connection and updates, past the password screen (`tests/unlock.js`). `tests/browser_offline.py` tests what is Emergency's own: the password offline, saved vendor data and its filters, newer data when the connection returns, and the no-saved-data message.
 
 A browser can delete saved copies itself. The copy can be read on the device without the password.
 

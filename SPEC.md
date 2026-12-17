@@ -112,6 +112,7 @@ Priorities are Recommended: P1 must have, P2 should have, P3 can wait.
 | REQ-030 | Ask for a shared password before showing the app, using the same login screen as Marin Budget | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-034, 035 |
 | REQ-032 | The home page is a set of cards, one for each tool. The Vendors card opens the vendor lookup | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-037 |
 | REQ-031 | Each vendor card opens that vendor\'s own page, in the layout every MarinOS app uses | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-036 |
+| REQ-033 | Install the app on a phone or tablet, with its own icon, so it opens like an app | P2 | Confirmed, S6 | US-001, 007 | AC-038 to 040 |
 
 ## 9. Content
 
@@ -123,7 +124,8 @@ Recommended wording. It is not yet approved.
 - **Page:** Vendor lookup; Service category; Matching vendors; Vendor; Contact; Phone; Email; Last updated: [date and time].
 - **Demonstration notice:** This is a demonstration. All vendors and contacts are made up. Do not use them.
 - **Vendor page:** vendor name; Categories; Contacts; Contact; Phone; Email; Last updated. Unknown vendor: This vendor is not in the list.
-- **Offline:** You are offline. Showing saved vendor information.
+- **Offline:** You're offline. You're using the copy saved on this device. (The MarinOS status line, shared by every app.)
+- **Saved copy on a weak connection:** The connection is slow or not working. Showing saved vendor information.
 - **No saved data:** No saved vendor information is on this device. Connect to the internet to load it.
 - **No results:** No approved vendors match your search.
 - **Call and email:** the phone number and email address are the links, with an icon and words for screen readers added by MarinOS.
@@ -220,6 +222,9 @@ See `marin-digital-standards/security`.
 - **AC-035:** Given the right password, when entered, then the app opens and stays open in that tab, including offline.
 - **AC-036:** Given the vendor list, when a vendor's name is selected, then that vendor's page shows its categories and contacts, online or offline. Selecting a category there opens the list filtered to it.
 - **AC-037:** Given the home page, when "Vendors" is selected, then the vendor list opens, online or offline.
+- **AC-038:** Given a phone or tablet, when the app is added to its home screen, then the Marin Emergency icon and name appear, and the app opens in its own window.
+- **AC-039:** Given the app opened once while connected, when it is opened from its icon with no connection, then the password screen and the vendor list work.
+- **AC-040:** Given the app open in its own window, when on any page, then there is a way back to the home page without browser buttons.
 
 ## 16. Open questions
 
@@ -261,3 +266,4 @@ Closed on December 7, 2026 (S3): OQ-12 (Logistics view is deferred) and OQ-25 (t
 - **S3:** Project owner decisions, December 7, 2026.
 - **S4:** MarinOS accessibility and security standards in `marin-digital-standards`.
 - **S5:** Service category list from the project's sample data.
+- **S6:** Project owner approval, December 16, 2026.

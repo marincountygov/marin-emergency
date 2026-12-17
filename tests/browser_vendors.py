@@ -151,7 +151,7 @@ def run() -> None:
             page.wait_for_selector(ready)
             page.evaluate(LARGE, "200%")
             require(page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Sideways scrolling at 320px, 200% text: {path or 'home'}")
-        require(page.locator("[role=status] > #vendor-offline").count() == 1, "The offline message is announced")
+        require(page.locator("[role=status] > #vendor-saved").count() == 1, "The saved-copy message is announced")
         browser.close()
     print("Browser vendor lookup: PASS")
 
