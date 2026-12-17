@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Offline use in a real browser: saved files, the offline message, the password, reconnecting and nothing saved."""
+"""Emergency's own offline use in a real browser: the password, saved vendor data, reconnecting and no saved data.
+
+The shared test (vendor/marinos/browser-pwa.py) covers the rest: the saved file list, a server error, a slow connection,
+the shell's messages and updates.
+"""
 from __future__ import annotations
 
 from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 import json
 from threading import Thread
-import time
 from urllib.parse import unquote, urlsplit
 
 from browser_smoke import PREFIX, ROOT, Handler
@@ -23,24 +26,16 @@ def require(condition: bool, message: str) -> None:
 
 
 class Server(Handler):
-    """The app's server, with switches: no connection at all, a slow one, a server error and a changed data file."""
+    """The app's server, with switches: no connection at all and a changed data file."""
 
     down = False
-    delay = 0.0
-    failing = False
     data: bytes | None = None
-    asked: set[str] = set()
 
     def do_GET(self) -> None:
         if Server.down:
             self.close_connection = True
             return
-        if Server.failing:
-            self.send_error(503)
-            return
-        time.sleep(Server.delay)
         path = unquote(urlsplit(self.path).path)
-        Server.asked.add(path.removeprefix(PREFIX))
         if Server.data is not None and path == PREFIX + "data/vendors.json":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -100,43 +95,17 @@ def run() -> None:
         page.goto(base_url)
         log_in(page)
         saved_for_offline(page)
+        # A visit to the home page is enough: the vendor list opens offline.
         disconnect(context, True)
         page.goto(list_url)
         page.wait_for_selector(CARDS)
         disconnect(context, False)
-        page.goto(base_url)
-        page.wait_for_load_state("networkidle")
         page.goto(list_url)
         page.wait_for_selector(CARDS)
         page.wait_for_load_state("networkidle")
         require(not page.locator(OFFLINE).count(), "No offline message while connected")
-        saved = set(page.evaluate("""async () => (await (await caches.open('marin-emergency-v1')).keys())
-            .map(r => decodeURIComponent(new URL(r.url).pathname))"""))
-        missing = {PREFIX + path for path in Server.asked if path != "sw.js"} - saved
-        require(not missing, f"Add to FILES in sw.js: {sorted(missing)}")
 
-        # A server error, then a connection too slow to wait for: the saved copy shows.
-        for switch, value, back in (("failing", True, False), ("delay", 7.0, 0.0)):
-            setattr(Server, switch, value)
-            began = time.time()
-            # Slow: the page and then the vendor data each wait out the worker's 5 seconds before the saved copy is used,
-            # so allow well over the usual 15 seconds.
-            page.goto(list_url, timeout=60000)
-            page.wait_for_selector(OFFLINE, timeout=45000)
-            print(f"  saved copy shown {time.time() - began:.0f}s after opening when {switch}", flush=True)
-            # A page opened from a saved page still tries the network first.
-            if switch == "delay":
-                require(page.evaluate("performance.getEntriesByType('navigation')[0].responseStart") > 4000,
-                        "A new page tries the network before the saved copy")
-            require(page.locator(CARDS).count() == COUNT, f"Saved data shows when {switch}")
-            # Only the page and the vendor data wait for the network; its other files come from the saved copy at once.
-            waited = page.evaluate("""() => performance.getEntriesByType('resource')
-                .filter(r => r.duration > 3000 && !r.name.endsWith('/data/vendors.json')).map(r => r.name)""")
-            require(not waited, f"Waited again for {waited} when {switch}")
-            setattr(Server, switch, back)
-        page.goto(list_url, wait_until="networkidle", timeout=60000)
-
-        # A new tab with no connection, a month later: password, then the saved list.
+        # The app fully closed and opened again with no connection, a month later: password, then the saved list.
         disconnect(context, True)
         page.close()
         page = context.new_page()
@@ -177,8 +146,10 @@ def run() -> None:
         page.wait_for_selector(OFFLINE)
 
         # The app is saved but the vendor data is not. (Still offline, so nothing saves it again.)
-        page.evaluate("""async () => (await caches.open('marin-emergency-v1'))
-            .delete(new URL('data/vendors.json', location.href).href)""")
+        page.evaluate("""async () => {
+            const name = (await caches.keys()).find((n) => n.startsWith('marin-emergency:'));
+            await (await caches.open(name)).delete(new URL('data/vendors.json', location.href).href);
+        }""")
         page.goto(list_url)
         page.wait_for_selector("#vendor-unsaved:not([hidden])")
         require(not page.locator(CARDS).count(), "No cards without data")

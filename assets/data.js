@@ -48,8 +48,6 @@
     // The shell's script runs first, but its setup finishes with the page.
     document.addEventListener("DOMContentLoaded", () => {
       load();
-      // Without a service worker (an old or private browser) the app works, but only while connected.
-      navigator.serviceWorker?.register("sw.js").catch(() => {});
     });
   };
 

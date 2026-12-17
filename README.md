@@ -17,6 +17,7 @@ The first tool is a vendor lookup.
 - Opens on a home page with a card for each tool. The first is Vendors.
 - Lists vendors, with search, a category filter and sorting.
 - Gives each vendor its own page with call and email links. A category there opens the filtered list.
+- Can be added to a phone's or tablet's home screen.
 - Works offline after one visit while connected.
 - Shows when the vendor data was last updated.
 

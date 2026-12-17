@@ -8,7 +8,7 @@ Read [SPEC.md](SPEC.md) first. If the work shows the spec is wrong, update it an
 - Never commit anything in `discovery/` except its `README.md`.
 - The password screen is not access control. Do not describe it as security.
 - Do not edit `vendor/marinos/`. Fix shared problems in `marin-ui` or `marin-app-shell`.
-- When the page starts loading a new file, add it to `FILES` in `sw.js`.
+- `sw.js`, `manifest.webmanifest` and `pwa/` come from the App Shell (`pwa:` in `marin.yml`). Never edit them. When a page starts loading a new file, install the shell again so `sw.js` lists it; `audit-pwa.py` fails until then.
 - A new page needs `assets/gate.js` first, the security meta block and its name in `PAGES` in `scripts/sync-security-meta.py`.
 
 - Home page cards come from `home.json`. Never edit them in `index.html`.
@@ -36,4 +36,4 @@ Start a change from the same source.
 - Sort and action buttons in one toolbar: Marin Mentions.
 - Cards and a vendor's page (`assets/vendors.js`): Marin Jobs. The shell draws both.
 - Home page cards: Marin Pulse.
-- Offline use (`sw.js`): new here; no other app has it yet.
+- Install and offline use: the App Shell (`pwa:` in `marin.yml`). Marin Meeting Meter uses it the same way.

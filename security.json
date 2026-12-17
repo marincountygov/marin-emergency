@@ -37,7 +37,7 @@
   "authentication": {
     "required": true,
     "provider": "Shared password checked in the browser (assets/gate.js)",
-    "notes": "The app saves its own files and the made-up vendor data on the device for offline use (sw.js); the copy is readable without the password. A login screen on a static site. It keeps casual visitors out of the page; it is not access control, because the page and data files are static files that can be requested directly."
+    "notes": "The app saves its own files and the made-up vendor data on the device for offline use (the App Shell's sw.js, from pwa: in marin.yml); the copy is readable without the password. A login screen on a static site. It keeps casual visitors out of the page; it is not access control, because the page and data files are static files that can be requested directly."
   },
   "authorization": { "required": false, "serverSideEnforced": false },
   "data": {

@@ -112,6 +112,7 @@ Priorities are Recommended: P1 must have, P2 should have, P3 can wait.
 | REQ-030 | Ask for a shared password before showing the app, using the same login screen as Marin Budget | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-034, 035 |
 | REQ-032 | The home page is a set of cards, one for each tool. The Vendors card opens the vendor lookup | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-037 |
 | REQ-031 | Each vendor card opens that vendor\'s own page, in the layout every MarinOS app uses | P1 | Confirmed, S3 | US-001, 002, 003, 007 | AC-036 |
+| REQ-033 | Install the app on a phone or tablet, with its own icon, so it opens like an app. Waiting for owner approval | P2 | Recommended | US-001, 007 | AC-038 to 040 |
 
 ## 9. Content
 
@@ -220,6 +221,9 @@ See `marin-digital-standards/security`.
 - **AC-035:** Given the right password, when entered, then the app opens and stays open in that tab, including offline.
 - **AC-036:** Given the vendor list, when a vendor's name is selected, then that vendor's page shows its categories and contacts, online or offline. Selecting a category there opens the list filtered to it.
 - **AC-037:** Given the home page, when "Vendors" is selected, then the vendor list opens, online or offline.
+- **AC-038:** Given a phone or tablet, when the app is added to its home screen, then the Marin Emergency icon and name appear, and the app opens in its own window.
+- **AC-039:** Given the app opened once while connected, when it is opened from its icon with no connection, then the password screen and the vendor list work.
+- **AC-040:** Given the app open in its own window, when on any page, then there is a way back to the home page without browser buttons.
 
 ## 16. Open questions
 

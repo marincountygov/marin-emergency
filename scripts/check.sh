@@ -59,6 +59,8 @@ python3 "$ROOT_DIR/vendor/marinos/audit-results.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
 # A home page that is a grid of cards lists them in home.json; this fails when the page does not match it (App Shell 2.17.0). Without home.json it does nothing.
 python3 "$ROOT_DIR/vendor/marinos/build-home.py" "$ROOT_DIR" --check
+# Install and offline files (App Shell 3.16.0): sw.js, the manifest and icons must match marin.yml pwa: and the pages.
+python3 "$ROOT_DIR/vendor/marinos/audit-pwa.py" "$ROOT_DIR" --fail
 
 if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/vendor/marinos/marinos.js"
@@ -66,7 +68,6 @@ if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/assets/gate.js"
   node --check "$ROOT_DIR/assets/data.js"
   node --check "$ROOT_DIR/assets/vendors.js"
-  node --check "$ROOT_DIR/sw.js"
   printf 'JavaScript syntax: PASS\n'
 else
   printf 'SKIP: Node is unavailable; JavaScript syntax was not checked.\n' >&2
@@ -77,6 +78,12 @@ if [[ "$RUN_BROWSER" == 1 ]]; then
   python3 "$ROOT_DIR/tests/browser_security.py"
   python3 "$ROOT_DIR/tests/browser_vendors.py"
   python3 "$ROOT_DIR/tests/browser_offline.py"
+  # Install, offline and updates, shared by every app (App Shell 3.16.2), past the password screen (tests/unlock.js).
+  # axe-core comes from the shell next to this repo.
+  PWA_ARGS=(--init-script "$ROOT_DIR/tests/unlock.js")
+  AXE="$ROOT_DIR/../marin-app-shell/tests/vendor/axe-core/axe.min.js"
+  [[ -f "$AXE" ]] && PWA_ARGS+=(--axe "$AXE")
+  python3 "$ROOT_DIR/vendor/marinos/browser-pwa.py" "$ROOT_DIR" "${PWA_ARGS[@]}"
 else
   printf 'SKIP: Browser tests not requested; run with --browser to include them.\n'
 fi
